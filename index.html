@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1223模擬考 - 40單字發音複習表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+            background-color: #f3f4f6;
+            -webkit-print-color-adjust: exact;
+        }
+
+        @media print {
+            body { background-color: white; }
+            .no-print { display: none; }
+            .card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+            /* 列印時隱藏發音按鈕，因為紙不能發音 */
+            .audio-btn { display: none; } 
+        }
+
+        .blur-reveal {
+            filter: blur(5px);
+            user-select: none;
+            transition: filter 0.3s ease;
+            background: #eee;
+            color: transparent;
+        }
+        .blur-reveal.revealed {
+            filter: blur(0);
+            user-select: auto;
+            background: transparent;
+            color: #4b5563;
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <div class="max-w-5xl mx-auto mb-8 flex justify-between items-center no-print sticky top-0 bg-[#f3f4f6] py-4 z-10 border-b border-gray-200">
+        <div>
+            <h1 class="text-3xl font-black text-gray-800">🔊 40單字語音複習表</h1>
+            <p class="text-gray-500">1223 模擬考特訓</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="toggleChinese()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg shadow transition-colors flex items-center gap-2">
+                <i class="fas fa-eye"></i> <span id="toggleText">隱藏中文釋義</span>
+            </button>
+            <button onclick="window.print()" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-4 rounded-lg shadow transition-colors flex items-center gap-2">
+                <i class="fas fa-print"></i> 列印 / PDF
+            </button>
+        </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 pb-10" id="vocab-container">
+        </div>
+
+    <script>
+        // 資料庫：題目與40個選項
+        const EXAM_DATA = [
+            {
+                qId: 1,
+                context: "The scientist finally made an important _____.",
+                words: [
+                    { en: "advertisement", zh: "廣告" },
+                    { en: "discovery", zh: "發現 (正解)" },
+                    { en: "instruction", zh: "指示 / 說明" },
+                    { en: "warming", zh: "暖化" }
+                ]
+            },
+            {
+                qId: 2,
+                context: "Elsa has a _____ voice.",
+                words: [
+                    { en: "narrow", zh: "狹窄的" },
+                    { en: "polite", zh: "有禮貌的" },
+                    { en: "regular", zh: "規律的 / 普通的" },
+                    { en: "unique", zh: "獨特的 (正解)" }
+                ]
+            },
+            {
+                qId: 3,
+                context: "The host was _____ to offer a banquet.",
+                words: [
+                    { en: "aware", zh: "意識到的" },
+                    { en: "generous", zh: "慷慨的 / 大方的 (正解)" },
+                    { en: "harmful", zh: "有害的" },
+                    { en: "strict", zh: "嚴格的" }
+                ]
+            },
+            {
+                qId: 4,
+                context: "Peter’s lateness _____ the meeting.",
+                words: [
+                    { en: "bullied", zh: "霸凌" },
+                    { en: "interrupted", zh: "打斷 / 中斷 (正解)" },
+                    { en: "managed", zh: "管理 / 設法做" },
+                    { en: "revealed", zh: "揭露" }
+                ]
+            },
+            {
+                qId: 5,
+                context: "Tim _____ forgot his raincoat.",
+                words: [
+                    { en: "accidentally", zh: "意外地 / 不小心 (正解)" },
+                    { en: "carefully", zh: "小心地" },
+                    { en: "reasonably", zh: "合理地" },
+                    { en: "seriously", zh: "嚴肅地 / 嚴重地" }
+                ]
+            },
+            {
+                qId: 6,
+                context: "We need a better _____ to solve this.",
+                words: [
+                    { en: "method", zh: "方法 (正解)" },
+                    { en: "progress", zh: "進步" },
+                    { en: "reward", zh: "獎勵" },
+                    { en: "view", zh: "觀點 / 視野" }
+                ]
+            },
+            {
+                qId: 7,
+                context: "Wear helmets to _____ themselves.",
+                words: [
+                    { en: "connect", zh: "連接" },
+                    { en: "express", zh: "表達" },
+                    { en: "protect", zh: "保護 (正解)" },
+                    { en: "remind", zh: "提醒" }
+                ]
+            },
+            {
+                qId: 8,
+                context: "I can’t _____ what this word means.",
+                words: [
+                    { en: "back up", zh: "倒車 / 備份 / 支持" },
+                    { en: "figure out", zh: "弄清楚 / 理解 (正解)" },
+                    { en: "give in", zh: "屈服 / 讓步" },
+                    { en: "turn off", zh: "關掉" }
+                ]
+            },
+            {
+                qId: 9,
+                context: "This model is very fragile (_____).",
+                words: [
+                    { en: "breakable", zh: "易碎的 (正解)" },
+                    { en: "colorful", zh: "色彩豐富的" },
+                    { en: "ridiculous", zh: "荒謬的" },
+                    { en: "useless", zh: "無用的" }
+                ]
+            },
+            {
+                qId: 10,
+                context: "Please reduce (_____) the volume.",
+                words: [
+                    { en: "add on", zh: "附加 / 加上" },
+                    { en: "fill out", zh: "填寫 (表格)" },
+                    { en: "make up", zh: "編造 / 化妝 / 和解" },
+                    { en: "turn down", zh: "關小聲 / 拒絕 (正解)" }
+                ]
+            }
+        ];
+
+        let isRevealed = true;
+
+        // 核心發音功能
+        function speakWord(text, event) {
+            // 阻止事件冒泡，避免觸發「顯示中文」的功能
+            event.stopPropagation();
+
+            // 視覺回饋 (簡單的按鈕動畫效果)
+            const btn = event.currentTarget;
+            btn.classList.add('scale-90', 'text-green-500');
+            setTimeout(() => btn.classList.remove('scale-90', 'text-green-500'), 200);
+
+            // 語音合成 API
+            window.speechSynthesis.cancel(); // 停止上一句
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.8; // 稍微放慢速度
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function renderVocab() {
+            const container = document.getElementById('vocab-container');
+            container.innerHTML = EXAM_DATA.map(item => `
+                <div class="card bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                    <div class="flex justify-between items-center border-b pb-2 mb-3">
+                        <span class="font-black text-blue-600 text-lg">Q${item.qId}</span>
+                        <span class="text-xs text-gray-400 italic truncate max-w-[200px]">${item.context}</span>
+                    </div>
+                    <ul class="space-y-3">
+                        ${item.words.map(w => `
+                            <li class="flex justify-between items-center group hover:bg-blue-50 p-2 rounded-lg transition-colors cursor-pointer" onclick="toggleOne(this, event)">
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-gray-300 cursor-pointer" onclick="event.stopPropagation()">
+                                    
+                                    <button class="audio-btn w-8 h-8 flex items-center justify-center rounded-full text-blue-400 hover:bg-white hover:shadow-md hover:text-blue-600 transition-all active:scale-90" onclick="speakWord('${w.en}', event)" title="發音">
+                                        <i class="fas fa-volume-up"></i>
+                                    </button>
+
+                                    <span class="font-bold text-gray-800 text-lg ml-1">${w.en}</span>
+                                </div>
+                                <span class="chinese-text text-sm font-medium px-2 rounded ${isRevealed ? 'revealed' : 'blur-reveal'}">
+                                    ${w.zh}
+                                </span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
+        function toggleChinese() {
+            isRevealed = !isRevealed;
+            const btnText = document.getElementById('toggleText');
+            btnText.innerText = isRevealed ? "隱藏中文釋義" : "顯示中文釋義";
+            
+            const allChinese = document.querySelectorAll('.chinese-text');
+            allChinese.forEach(el => {
+                if (isRevealed) {
+                    el.classList.add('revealed');
+                    el.classList.remove('blur-reveal');
+                } else {
+                    el.classList.remove('revealed');
+                    el.classList.add('blur-reveal');
+                }
+            });
+        }
+
+        function toggleOne(liElement, event) {
+            // 允許點擊單行來偷看 (需排除 checkbox 和 button 的點擊)
+            // 因為上面已經在 button 上用了 stopPropagation，這裡主要是為了確保邏輯清晰
+            if (isRevealed) return; 
+            
+            const span = liElement.querySelector('.chinese-text');
+            if (span.classList.contains('blur-reveal')) {
+                span.classList.remove('blur-reveal');
+                span.classList.add('revealed');
+            } else {
+                span.classList.add('blur-reveal');
+                span.classList.remove('revealed');
+            }
+        }
+
+        // 初始化
+        renderVocab();
+    </script>
+</body>
+</html>
